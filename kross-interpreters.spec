@@ -22,6 +22,8 @@ BuildRequires:	cmake(Qt5Widgets)
 BuildRequires:	cmake(Qt5Test)
 BuildRequires:	cmake(KF5KDELibs4Support)
 BuildRequires:	cmake(ECM)
+BuildRequires:	extra-cmake-modules-plasma5
+BuildRequires:	ninja
 BuildRequires:	java-devel
 %if %with ruby
 BuildRequires:	ruby-devel
