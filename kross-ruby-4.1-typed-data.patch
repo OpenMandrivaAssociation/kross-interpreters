@@ -1,0 +1,46 @@
+--- a/ruby/rubyconfig.h
++++ b/ruby/rubyconfig.h
+@@ -74,4 +74,43 @@
+ 
+ //#define KROSS_RUBY_OBJECT_DEBUG
+ 
++// Ruby 4.1 removed the untyped Data_Wrap_Struct / Data_Get_Struct macros
++// (Feature #21768). Keep the old call sites working: store the pointer in a
++// typed object whose dfree is the same function the caller passed, and read
++// the pointer back from the data field. That field is at the same offset in
++// RData and RTypedData, including the QObject* / QWidget* QtRuby values.
++#ifndef Data_Wrap_Struct
++inline const rb_data_type_t *
++kross_ruby_data_type(RUBY_DATA_FUNC free_fn)
++{
++    struct Slot {
++        RUBY_DATA_FUNC free_fn;
++        rb_data_type_t type;
++        int used;
++    };
++    static Slot slots[8];
++    int i;
++    for (i = 0; i < 8; i++) {
++        if (slots[i].used && slots[i].free_fn == free_fn)
++            return &slots[i].type;
++    }
++    for (i = 0; i < 8; i++) {
++        if (!slots[i].used) {
++            slots[i].free_fn = free_fn;
++            slots[i].type.wrap_struct_name = "KrossRuby";
++            slots[i].type.function.dfree = free_fn;
++            slots[i].used = 1;
++            return &slots[i].type;
++        }
++    }
++    rb_fatal("kross ruby data type table full");
++    return 0;
++}
++#define Data_Wrap_Struct(klass, mark, free, sval) \
++    ((void)(mark), rb_data_typed_object_wrap((VALUE)(klass), (void *)(sval), \
++        kross_ruby_data_type(RBIMPL_DATA_FUNC(free))))
++#define Data_Get_Struct(obj, type, sval) \
++    ((sval) = reinterpret_cast<type *>(RTYPEDDATA(obj)->data))
++#endif
++
+ #endif
