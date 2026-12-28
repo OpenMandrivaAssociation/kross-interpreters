@@ -18,19 +18,19 @@
 +        rb_data_type_t type;
 +        int used;
 +    };
-+    static Slot slots[8];
++    static Slot table[8];
 +    int i;
 +    for (i = 0; i < 8; i++) {
-+        if (slots[i].used && slots[i].free_fn == free_fn)
-+            return &slots[i].type;
++        if (table[i].used && table[i].free_fn == free_fn)
++            return &table[i].type;
 +    }
 +    for (i = 0; i < 8; i++) {
-+        if (!slots[i].used) {
-+            slots[i].free_fn = free_fn;
-+            slots[i].type.wrap_struct_name = "KrossRuby";
-+            slots[i].type.function.dfree = free_fn;
-+            slots[i].used = 1;
-+            return &slots[i].type;
++        if (!table[i].used) {
++            table[i].free_fn = free_fn;
++            table[i].type.wrap_struct_name = "KrossRuby";
++            table[i].type.function.dfree = free_fn;
++            table[i].used = 1;
++            return &table[i].type;
 +        }
 +    }
 +    rb_fatal("kross ruby data type table full");
